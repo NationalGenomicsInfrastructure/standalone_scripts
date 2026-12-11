@@ -1,18 +1,14 @@
 #!/usr/bin/env python3
-"""Report which packages were changed by the automated weekly update and reboot.
+"""Report which packages were changed by the automated weekly update and reboot of the preproc.
 
 Looks up the current boot time, collects every DNF transaction in the
 lookback window, and emails a summary of the package changes. It also
 warns when the server did not reboot in the window, or when packages were
 changed after the reboot (i.e. updates are waiting for a reboot).
 
-Run it as root, either right after boot, e.g. in root's crontab:
+Run it as a weekly cron job some time after the scheduled reboot.
 
-    @reboot sleep 300 && /path/to/list_preproc_updates.py --to you@example.com
-
-or as a weekly cron job some time after the scheduled reboot.
-
-Works with both dnf4 and dnf5 and is requires Python 3.7+.
+Works with both dnf4 and dnf5. Requires Python 3.7+.
 """
 
 import argparse
