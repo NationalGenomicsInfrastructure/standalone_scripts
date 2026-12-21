@@ -302,9 +302,9 @@ def sensor_limits(sensor_info):
     temp_alerts = sensor_info["alerts"].get("temperature", {})
 
     if temp_alerts.get("enabled"):
-        if "max" in temp_alerts:
+        if temp_alerts.get("max") is not None:
             limit_upper = to_celsius(temp_alerts["max"])
-        if "min" in temp_alerts:
+        if temp_alerts.get("min") is not None:
             limit_lower = to_celsius(temp_alerts["min"])
 
     return limit_lower, limit_upper
@@ -325,13 +325,21 @@ def samples_to_df(samples_dict):
         ]  # Slightly weird but due to 1 request per sensor
         sensor_d = {}
         logging.info(f"Found {len(samples)} samples for sensor {sensor_id}")
+        nr_missing = 0
         for sample in samples:
+            if sample.get("temperature") is None:
+                nr_missing += 1
+                continue
             time_point = datetime.datetime.strptime(
                 sample["observed"], "%Y-%m-%dT%H:%M:%S.%fZ"
             )
             # Make datetime aware of timezone
             time_point = time_point.replace(tzinfo=datetime.timezone.utc)
             sensor_d[time_point] = to_celsius(sample["temperature"])
+        if nr_missing:
+            logging.warning(
+                f"Skipped {nr_missing} samples without temperature for sensor {sensor_id}"
+            )
         data_d[sensor_id] = sensor_d
     logging.info(f"Data_d has {len(data_d.keys())} nr of keys")
     df = pd.DataFrame.from_dict(data_d)
